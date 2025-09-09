@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>MediRec - Wellness Assistant</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            min-height: 100vh;
+            font-family: 'Poppins', sans-serif;
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+
+    <div class="w-full max-w-3xl">
+        <div class="text-center mb-10 fade-in">
+            <h1 class="text-4xl font-bold text-gray-800 mb-3 flex items-center justify-center">
+                <i class="fas fa-heartbeat text-3xl text-red-500 mr-3"></i> MediRec
+            </h1>
+            <p class="text-gray-600">Personalized medicine and wellness advice</p>
+        </div>
+
+        <div class="bg-white shadow-lg rounded-3xl p-8 fade-in">
+            <form id="symptomForm" class="space-y-6">
+                <div>
+                    <label for="age" class="block text-gray-700 mb-2 font-medium">Age</label>
+                    <input type="number" id="age" class="w-full p-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-red-300 focus:outline-none" placeholder="Enter your age" required min="1" max="120">
+                </div>
+                <div>
+                    <label for="gender" class="block text-gray-700 mb-2 font-medium">Gender</label>
+                    <select id="gender" class="w-full p-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-red-300 focus:outline-none" required>
+                        <option value="" disabled selected>Select Gender</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-gray-700 mb-2 font-medium">Symptoms (select all that apply)</label>
+                    <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                        <label class="flex items-center text-gray-600">
+                            <input type="checkbox" class="mr-2 w-4 h-4 text-red-500 focus:ring-red-300 rounded" value="Fever"> Fever
+                        </label>
+                        <label class="flex items-center text-gray-600">
+                            <input type="checkbox" class="mr-2 w-4 h-4 text-red-500 focus:ring-red-300 rounded" value="Headache"> Headache
+                        </label>
+                        <label class="flex items-center text-gray-600">
+                            <input type="checkbox" class="mr-2 w-4 h-4 text-red-500 focus:ring-red-300 rounded" value="Cough"> Cough
+                        </label>
+                        <label class="flex items-center text-gray-600">
+                            <input type="checkbox" class="mr-2 w-4 h-4 text-red-500 focus:ring-red-300 rounded" value="Stomach Pain"> Stomach Pain
+                        </label>
+                        <label class="flex items-center text-gray-600">
+                            <input type="checkbox" class="mr-2 w-4 h-4 text-red-500 focus:ring-red-300 rounded" value="Fatigue"> Fatigue
+                        </label>
+                        <label class="flex items-center text-gray-600">
+                            <input type="checkbox" class="mr-2 w-4 h-4 text-red-500 focus:ring-red-300 rounded" value="Sore Throat"> Sore Throat
+                        </label>
+                        <label class="flex items-center text-gray-600">
+                            <input type="checkbox" class="mr-2 w-4 h-4 text-red-500 focus:ring-red-300 rounded" value="Nausea"> Nausea
+                        </label>
+                        <label class="flex items-center text-gray-600">
+                            <input type="checkbox" class="mr-2 w-4 h-4 text-red-500 focus:ring-red-300 rounded" value="Runny Nose"> Runny Nose
+                        </label>
+                        <label class="flex items-center text-gray-600">
+                            <input type="checkbox" class="mr-2 w-4 h-4 text-red-500 focus:ring-red-300 rounded" value="Joint Pain"> Joint Pain
+                        </label>
+                    </div>
+                </div>
+                <div class="text-center">
+                    <button type="submit" class="bg-red-500 hover:bg-red-600 text-white py-3 px-6 rounded-lg text-lg font-semibold transition-transform transform hover:scale-105 shadow-md">
+                        <i class="fas fa-stethoscope mr-2"></i> Get Recommendation
+                    </button>
+                </div>
+            </form>
+
+            <div id="result" class="mt-8 p-6 bg-red-50 rounded-lg text-center hidden fade-in">
+                <h3 class="text-xl font-semibold text-red-700 mb-4">Recommended Medicine</h3>
+                <p id="medicineOutput" class="text-gray-700 mb-4"></p>
+                <h3 class="text-lg font-semibold text-red-700 mb-2">Precautions</h3>
+                <p id="precautions" class="text-gray-600 italic mb-4"></p>
+                <h3 class="text-lg font-semibold text-red-700 mb-2">Workout Advice</h3>
+                <p id="workout" class="text-gray-600 italic"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+        const medicineData = {
+            "Fever": {
+                medicine: "Paracetamol",
+                precautions: "Take with food, avoid alcohol.",
+                workout: "Rest is recommended; avoid strenuous exercise until fever subsides."
+            },
+            "Headache": {
+                medicine: "Ibuprofen",
+                precautions: "Not for those with stomach ulcers.",
+                workout: "Light stretching and relaxation exercises can help relieve tension."
+            },
+            "Cough": {
+                medicine: "Dextromethorphan",
+                precautions: "Hydrate well, rest.",
+                workout: "Avoid intense workouts; gentle breathing exercises are beneficial."
+            },
+            "Stomach Pain": {
+                medicine: "Antacid",
+                precautions: "Avoid spicy foods.",
+                workout: "Light walking is okay; avoid heavy lifting or intense workouts."
+            },
+            "Fatigue": {
+                medicine: "Multivitamin",
+                precautions: "Consult doctor if persistent.",
+                workout: "Moderate aerobic exercise like walking or cycling can boost energy."
+            },
+            "Sore Throat": {
+                medicine: "Acetaminophen",
+                precautions: "Warm tea, rest voice.",
+                workout: "Rest voice and avoid strenuous activity; gentle yoga may help."
+            },
+            "Nausea": {
+                medicine: "Dimenhydrinate",
+                precautions: "Avoid driving after taking.",
+                workout: "Avoid exercise until nausea subsides; focus on hydration."
+            },
+            "Runny Nose": {
+                medicine: "Diphenhydramine",
+                precautions: "May cause drowsiness.",
+                workout: "Light stretching is fine; avoid heavy cardio."
+            },
+            "Joint Pain": {
+                medicine: "Aspirin",
+                precautions: "Check for allergies first.",
+                workout: "Low-impact exercises like swimming or cycling are recommended."
+            },
+            "Fever,Headache": {
+                medicine: "Paracetamol or Ibuprofen",
+                precautions: "Monitor temperature.",
+                workout: "Rest and avoid physical exertion until symptoms improve."
+            },
+            "Cough,Sore Throat": {
+                medicine: "Lozenges with Honey",
+                precautions: "Stay hydrated.",
+                workout: "Gentle breathing exercises; avoid heavy workouts."
+            },
+            "Fever,Cough": {
+                medicine: "Amoxicillin (if bacterial)",
+                precautions: "Complete course, consult doctor.",
+                workout: "Rest is essential; avoid exercise until fully recovered."
+            }
+        };
+
+        function recommendMedicine(selectedSymptoms) {
+            const key = selectedSymptoms.sort().join(',');
+            if (medicineData[key]) {
+                return medicineData[key];
+            } else {
+                const primary = selectedSymptoms[0];
+                return medicineData[primary] || {
+                    medicine: "Consult a doctor for personalized advice.",
+                    precautions: "This is not a diagnosis tool.",
+                    workout: "No specific workout recommendation available."
+                };
+            }
+        }
+
+        document.getElementById('symptomForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const age = document.getElementById('age').value.trim();
+            const gender = document.getElementById('gender').value;
+            const symptoms = Array.from(document.querySelectorAll('input[type="checkbox"]:checked')).map(cb => cb.value);
+
+            if (symptoms.length === 0) {
+                alert('Please select at least one symptom.');
+                return;
+            }
+
+            const recommendation = recommendMedicine(symptoms);
+
+            document.getElementById('medicineOutput').textContent = `${recommendation.medicine} (Age: ${age}, Gender: ${gender})`;
+            document.getElementById('precautions').textContent = recommendation.precautions;
+            document.getElementById('workout').textContent = recommendation.workout;
+            document.getElementById('result').classList.remove('hidden');
+            document.getElementById('result').scrollIntoView({ behavior: 'smooth' });
+        });
+    </script>
+
+</body>
+</html>
